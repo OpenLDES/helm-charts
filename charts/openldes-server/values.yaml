@@ -121,7 +121,8 @@ postgres:
   image:
     repository: postgres
     pullPolicy: IfNotPresent
-    tag: latest
+    # Pinned to a major version. Changing the major version requires a manual data migration (pg_upgrade or dump/restore).
+    tag: "18"
   # Database name to create
   database: ldes
   # Port to run the PostgreSQL server on
