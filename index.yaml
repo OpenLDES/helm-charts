@@ -3,6 +3,18 @@ entries:
   openldes-ldio:
   - apiVersion: v2
     appVersion: 3.2.3
+    created: "2026-12-21T14:54:54.716474569Z"
+    description: A Helm chart for Kubernetes
+    digest: 62af7ed19937a02ad6b32bbffde0298da12e8c109feb9b69bd8d5e85edd2434a
+    maintainers:
+    - name: Summm1t
+    name: openldes-ldio
+    type: application
+    urls:
+    - https://github.com/OpenLDES/helm-charts/releases/download/openldes-ldio-0.2.0/openldes-ldio-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: 3.2.3
     created: "2026-11-23T14:35:32.301459946Z"
     description: A Helm chart for Kubernetes
     digest: f92e0ca16539fd1485819e9e0575f7996518e1a2afa1eb8cc42b63b74e489e33
@@ -50,6 +62,18 @@ entries:
     - https://github.com/OpenLDES/helm-charts/releases/download/openldes-ldio-0.1.0/openldes-ldio-0.1.0.tgz
     version: 0.1.0
   openldes-server:
+  - apiVersion: v2
+    appVersion: 4.2.3
+    created: "2026-12-21T14:54:54.996697199Z"
+    description: A Helm chart for Kubernetes
+    digest: 36a10ce921ce06173716ee100b865ce9b6e43b1f8bfe9f1d55247df3193da4a8
+    maintainers:
+    - name: Summm1t
+    name: openldes-server
+    type: application
+    urls:
+    - https://github.com/OpenLDES/helm-charts/releases/download/openldes-server-0.4.0/openldes-server-0.4.0.tgz
+    version: 0.4.0
   - apiVersion: v2
     appVersion: 4.2.3
     created: "2026-11-23T14:35:32.485042242Z"
@@ -122,4 +146,4 @@ entries:
     urls:
     - https://github.com/OpenLDES/helm-charts/releases/download/openldes-server-0.1.0/openldes-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-23T14:35:32.485081897Z"
+generated: "2026-12-21T14:54:54.996738861Z"
