@@ -20,5 +20,5 @@ spec:
       {{- end }}
       image: busybox:1.36
       command: ['wget']
-      args: ['{{ include "openldes-server.fullname" . }}:{{ .Values.config.ldesServer.fetch.port | default 8080 }}/actuator/health']
+      args: ['-O', '-', '{{ include "openldes-server.fullname" . }}:{{ .Values.config.ldesServer.fetch.port | default 8080 }}/actuator/health']
   restartPolicy: Never

@@ -20,5 +20,5 @@ spec:
       {{- end }}
       image: busybox:1.36
       command: ['wget']
-      args: ['{{ include "openldes-ldio.fullname" . }}:{{ .Values.service.port }}/actuator/health']
+      args: ['-O', '-', '{{ include "openldes-ldio.fullname" . }}:{{ .Values.service.port }}/actuator/health']
   restartPolicy: Never
