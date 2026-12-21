@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    # Changes flow develop -> main, so updates are proposed on develop.
+    target-branch: develop
+    schedule:
+      interval: weekly
+    # Only propose versions that have been released for at least a week,
+    # so a compromised or broken release has time to be noticed and pulled.
+    cooldown:
+      default-days: 7
+    # Bundle all action updates into a single PR.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore
+      include: scope

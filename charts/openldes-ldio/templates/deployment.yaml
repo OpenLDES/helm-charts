@@ -35,6 +35,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "openldes-ldio.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -75,6 +76,10 @@ spec:
               mountPath: /ldio/application.yaml
               subPath: application.yaml
               readOnly: true
+            # Writable pipelines directory: the root filesystem is read-only, and LDIO
+            # lists it at startup and persists pipelines created via its API there.
+            - name: pipelines
+              mountPath: {{ .Values.config.orchestrator.directory | default "/ldio/pipelines" }}
             {{- range .Values.config.orchestrator.pipelines }}
             - name: config
               mountPath: {{ $.Values.config.orchestrator.directory | default "/ldio/pipelines" }}/{{ .name }}.yaml
@@ -90,6 +95,8 @@ spec:
         - name: config
           configMap:
             name: {{ include "openldes-ldio.fullname" . }}
+        - name: pipelines
+          emptyDir: { }
         - name: tmp
           emptyDir:
             medium: Memory
