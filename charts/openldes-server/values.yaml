@@ -82,10 +82,10 @@ config:
     useRelativeUrl:
     # Port configuration
     fetch:
-      # Defines on which port the ingest endpoint is available. If not set, it will be available on port 8080.
+      # Defines on which port the fetch endpoints are available. If not set, it will be available on port 8080.
       port:
     ingest:
-      # Defines on which port the fetch endpoints are available. If not set, it will be available on port 8080.
+      # Defines on which port the ingest endpoint is available. If not set, it will be available on port 8080.
       port:
     admin:
       # Defines on which port the admin endpoints are available. If not set, it will be available on port 8080.
