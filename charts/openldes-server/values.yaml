@@ -23,6 +23,17 @@ createEventstreamsJob:
     repository: alpine/curl
     pullPolicy: IfNotPresent
     tag: 8.22.0
+  # Maximum time in seconds the job may run in total (all retries included) before Kubernetes terminates it.
+  # Prevents a hook that never finishes from blocking upgrades or the deletion of the release.
+  activeDeadlineSeconds: 600
+  # Number of retries (with restartPolicy Never, each retry is a new pod) before the job is marked as failed.
+  backoffLimit: 3
+  # Maximum time in seconds a single attempt waits for the LDES server, and then for each event stream, to become available.
+  waitTimeoutSeconds: 300
+  # Helm hook delete policy. "hook-succeeded" removes the job once it completes, so a finished hook can't block
+  # the later deletion of the release (e.g. by the Argo CD hook finalizer). Add "hook-failed" to also remove failed jobs
+  # (their logs are lost then).
+  hookDeletePolicy: before-hook-creation,hook-succeeded
 
 # This is to override the chart name.
 nameOverride: ""
