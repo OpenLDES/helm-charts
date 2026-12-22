@@ -11,16 +11,19 @@ metadata:
   annotations:
     "helm.sh/hook": post-install,post-upgrade
     "helm.sh/hook-weight": "1"
-    "helm.sh/hook-delete-policy": before-hook-creation
+    "helm.sh/hook-delete-policy": {{ .Values.createEventstreamsJob.hookDeletePolicy | quote }}
 spec:
-  backoffLimit: 6
+  backoffLimit: {{ .Values.createEventstreamsJob.backoffLimit }}
+  {{- with .Values.createEventstreamsJob.activeDeadlineSeconds }}
+  activeDeadlineSeconds: {{ . }}
+  {{- end }}
   template:
     metadata:
       labels:
         app.kubernetes.io/name: {{ include "openldes-server.name" . }}-create-eventstreams
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
-      restartPolicy: OnFailure
+      restartPolicy: Never
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -46,12 +49,24 @@ spec:
               set -e
 
               SERVER_URL="{{ $serverUrl }}"
+              WAIT_TIMEOUT={{ .Values.createEventstreamsJob.waitTimeoutSeconds | int }}
+
+              # wait_for <url> <pattern> <interval> <description>
+              # Polls <url> until its body contains <pattern>, failing after WAIT_TIMEOUT seconds.
+              wait_for() {
+                deadline=$(( $(date +%s) + WAIT_TIMEOUT ))
+                until curl -sf --max-time 10 "$1" 2>/dev/null | grep -q "$2"; do
+                  if [ "$(date +%s)" -ge "$deadline" ]; then
+                    echo "Timed out after ${WAIT_TIMEOUT}s waiting for $4." >&2
+                    exit 1
+                  fi
+                  echo "$4 not yet returning expected content, retrying in $3s..."
+                  sleep "$3"
+                done
+              }
 
               echo "Waiting for LDES server to be ready..."
-              until curl -sf "${SERVER_URL}/" 2>/dev/null | grep -q 'PREFIX ldes:'; do
-                echo "LDES server not yet returning expected content, retrying in 5s..."
-                sleep 5
-              done
+              wait_for "${SERVER_URL}/" 'PREFIX ldes:' 5 "LDES server"
 
               echo "LDES server is ready."
 
@@ -66,10 +81,7 @@ spec:
 
               {{- if $stream.views }}
 
-              until curl -sf "${SERVER_URL}/{{ $stream.name }}" 2>/dev/null | grep -q 'PREFIX'; do
-                echo "LDES stream {{ $stream.name }} not yet returning expected content, retrying in 1s..."
-                sleep 1
-              done
+              wait_for "${SERVER_URL}/{{ $stream.name }}" 'PREFIX' 1 "LDES stream {{ $stream.name }}"
 
               {{- range $view := $stream.views }}
 
