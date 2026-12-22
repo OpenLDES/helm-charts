@@ -64,6 +64,18 @@ entries:
   openldes-server:
   - apiVersion: v2
     appVersion: 4.2.3
+    created: "2026-12-22T14:19:43.33079212Z"
+    description: A Helm chart for Kubernetes
+    digest: 4c6c67d7104a1d9ba639c41aaeca50ab07dad98f5a38df1699e686953669873d
+    maintainers:
+    - name: Summm1t
+    name: openldes-server
+    type: application
+    urls:
+    - https://github.com/OpenLDES/helm-charts/releases/download/openldes-server-0.4.1/openldes-server-0.4.1.tgz
+    version: 0.4.1
+  - apiVersion: v2
+    appVersion: 4.2.3
     created: "2026-12-21T14:54:54.996697199Z"
     description: A Helm chart for Kubernetes
     digest: 36a10ce921ce06173716ee100b865ce9b6e43b1f8bfe9f1d55247df3193da4a8
@@ -146,4 +158,4 @@ entries:
     urls:
     - https://github.com/OpenLDES/helm-charts/releases/download/openldes-server-0.1.0/openldes-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-21T14:54:54.996738861Z"
+generated: "2026-12-22T14:19:43.330823912Z"
