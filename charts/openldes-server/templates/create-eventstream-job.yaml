@@ -1,7 +1,9 @@
 {{- if .Values.config.streams }}
 {{- $fullName := include "openldes-server.fullname" . -}}
+{{- $fetchPort := .Values.config.ldesServer.fetch.port | default 8080 -}}
 {{- $adminPort := .Values.config.ldesServer.admin.port | default 8080 -}}
-{{- $serverUrl := printf "http://%s:%v" $fullName (int $adminPort) -}}
+{{- $fetchUrl := printf "http://%s:%v" $fullName (int $fetchPort) -}}
+{{- $adminUrl := printf "http://%s:%v" $fullName (int $adminPort) -}}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -48,7 +50,9 @@ spec:
             - |
               set -e
 
-              SERVER_URL="{{ $serverUrl }}"
+              # The fetch and admin APIs can be served on different ports; the server denies requests on the wrong one.
+              FETCH_URL="{{ $fetchUrl }}"
+              ADMIN_URL="{{ $adminUrl }}"
               WAIT_TIMEOUT={{ .Values.createEventstreamsJob.waitTimeoutSeconds | int }}
 
               # wait_for <url> <pattern> <interval> <description>
@@ -66,14 +70,14 @@ spec:
               }
 
               echo "Waiting for LDES server to be ready..."
-              wait_for "${SERVER_URL}/" 'PREFIX ldes:' 5 "LDES server"
+              wait_for "${FETCH_URL}/" 'PREFIX ldes:' 5 "LDES server"
 
               echo "LDES server is ready."
 
               {{- range $stream := .Values.config.streams }}
 
               echo "Creating event stream '{{ $stream.name }}'..."
-              curl -X POST "${SERVER_URL}/admin/api/v1/eventstreams" \
+              curl -X POST "${ADMIN_URL}/admin/api/v1/eventstreams" \
                 -H "Content-Type: text/turtle" \
                 -d @/config/streams/stream-{{ $stream.name }}.ttl \
                 -w "\nHTTP status: %{http_code}\n" \
@@ -81,12 +85,12 @@ spec:
 
               {{- if $stream.views }}
 
-              wait_for "${SERVER_URL}/{{ $stream.name }}" 'PREFIX' 1 "LDES stream {{ $stream.name }}"
+              wait_for "${FETCH_URL}/{{ $stream.name }}" 'PREFIX' 1 "LDES stream {{ $stream.name }}"
 
               {{- range $view := $stream.views }}
 
               echo "Creating view '{{ $view.name }}' for event stream '{{ $stream.name }}'..."
-              curl -X POST "${SERVER_URL}/admin/api/v1/eventstreams/{{ $stream.name }}/views" \
+              curl -X POST "${ADMIN_URL}/admin/api/v1/eventstreams/{{ $stream.name }}/views" \
                 -H "Content-Type: text/turtle" \
                 -d @/config/streams/view-{{ $stream.name }}-{{ $view.name }}.ttl \
                 -w "\nHTTP status: %{http_code}\n" \
